@@ -1,0 +1,74 @@
+-- Create database
+CREATE DATABASE IF NOT EXISTS restaurant_db;
+USE restaurant_db;
+
+-- Users table
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('admin', 'staff') NOT NULL,
+    full_name VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Menu table
+CREATE TABLE menu (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    price DECIMAL(10,2) NOT NULL,
+    category VARCHAR(50),
+    is_available BOOLEAN DEFAULT TRUE,
+    image_url VARCHAR(255)
+);
+
+-- Orders table
+CREATE TABLE orders (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    table_number INT NOT NULL,
+    customer_name VARCHAR(100),
+    status ENUM('pending', 'preparing', 'ready', 'served') DEFAULT 'pending',
+    total_amount DECIMAL(10,2),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    served_by INT,
+    FOREIGN KEY (served_by) REFERENCES users(id)
+);
+
+-- Order items table
+CREATE TABLE order_items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT,
+    menu_id INT,
+    quantity INT NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+    FOREIGN KEY (menu_id) REFERENCES menu(id)
+);
+
+-- Bills table
+CREATE TABLE bills (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT UNIQUE,
+    bill_amount DECIMAL(10,2) NOT NULL,
+    tax DECIMAL(10,2),
+    discount DECIMAL(10,2) DEFAULT 0,
+    final_amount DECIMAL(10,2) NOT NULL,
+    payment_method ENUM('cash', 'card', 'upi') DEFAULT 'cash',
+    payment_status ENUM('paid', 'unpaid') DEFAULT 'unpaid',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (order_id) REFERENCES orders(id)
+);
+
+-- Insert sample admin user (password: admin123)
+INSERT INTO users (username, password, role, full_name) VALUES
+('admin', '$2y$10$YourHashedPasswordHere', 'admin', 'System Admin'),
+('staff1', '$2y$10$YourHashedPasswordHere', 'staff', 'John Doe');
+
+-- Insert sample menu items
+INSERT INTO menu (name, description, price, category) VALUES
+('Margherita Pizza', 'Classic cheese pizza with tomato sauce', 12.99, 'Main Course'),
+('Caesar Salad', 'Fresh romaine lettuce with Caesar dressing', 8.99, 'Appetizer'),
+('Grilled Salmon', 'Atlantic salmon with lemon butter sauce', 18.99, 'Main Course'),
+('Chocolate Cake', 'Rich chocolate dessert', 6.99, 'Dessert'),
+('Orange Juice', 'Freshly squeezed orange juice', 3.99, 'Beverage');
